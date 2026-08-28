@@ -7,6 +7,17 @@
   animation-delay: 80ms;
 }
 
+/* Local copy of the wipe-reveal keyframes — see App.module.css for why this can't be shared
+   from a single global definition (CSS Modules scope @keyframes references per file). */
+@keyframes reveal-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
 .cardWrap {
   /* box-sizing reset to content-box: the global border-box reset would otherwise make
      `padding` eat into `width` instead of adding around it, shrinking the card. */

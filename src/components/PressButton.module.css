@@ -14,35 +14,64 @@
   letter-spacing: 0.01em;
   transition:
     opacity var(--duration-quick) var(--ease-standard),
-    transform 160ms var(--ease-press);
+    background-color var(--duration-quick) var(--ease-standard),
+    border-color var(--duration-quick) var(--ease-standard);
 }
 
-/* A single metallic highlight sweep on hover, echoing the card's own light-catching
-   material rather than a generic button lift — the button "catches light" like the card. */
-.button::after {
-  content: '';
+.button:hover:not(:disabled) {
+  background: var(--color-ink-muted);
+  border-color: var(--color-ink-muted);
+}
+
+.label {
+  position: relative;
+}
+
+/* A stamp-impact "ink ring" spreading from center, plus a quick flatten of the button
+   itself — fires once per click via the data-pressed toggle rather than living on :active,
+   so it plays out fully even on a quick tap instead of being cut short. */
+.ripple {
   position: absolute;
-  inset: -30% -60%;
-  background: linear-gradient(75deg, transparent 42%, rgba(255, 255, 255, 0.4) 50%, transparent 58%);
-  transform: translateX(-130%);
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 68%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
   pointer-events: none;
 }
 
-.button:hover:not(:disabled)::after {
-  animation: button-sweep 700ms var(--ease-standard);
+.button[data-pressed] {
+  animation: button-compress 320ms var(--ease-press);
 }
 
-@keyframes button-sweep {
+.button[data-pressed] .ripple {
+  animation: button-ripple 420ms var(--ease-standard);
+}
+
+@keyframes button-compress {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.92, 0.86);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes button-ripple {
   from {
-    transform: translateX(-130%);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.9;
   }
   to {
-    transform: translateX(130%);
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
   }
-}
-
-.button:active:not(:disabled) {
-  transform: scale(0.97);
 }
 
 .button:disabled {

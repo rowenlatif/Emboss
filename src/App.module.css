@@ -57,3 +57,20 @@
   animation: reveal-in var(--duration-entrance) var(--ease-out-soft) both;
   animation-delay: 160ms;
 }
+
+/* A left-to-right wipe rather than a fade — reads closer to a printing press pass than a
+   generic fade/scale. CSS Modules scope @keyframes names per file, so this must be defined
+   here (and again in MetalCard.module.css) rather than once globally: a module file's
+   `animation` property is rewritten to reference its own local, hashed keyframe name, which
+   won't resolve against a same-named `@keyframes` rule defined in a different stylesheet.
+   Deliberately avoids `filter`, which keeps a compositing layer alive for as long as
+   animation-fill-mode holds its end state — combined with a clipped, transform-animated
+   descendant, that was producing visible rendering artifacts on the press button. */
+@keyframes reveal-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
