@@ -68,7 +68,7 @@ export default function App() {
   return (
     <main className={styles.page}>
       <div className={styles.center}>
-        <p className={styles.headline}>emboss something.</p>
+        <p className={styles.headline}>make an impression.</p>
 
         <MetalCard
           phase={phase}

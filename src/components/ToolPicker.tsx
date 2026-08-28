@@ -49,7 +49,12 @@ export function ToolPicker({
         >
           Undo
         </button>
-        <button type="button" className={styles.textButton} onClick={onReset} disabled={disabled}>
+        <button
+          type="button"
+          className={styles.textButton}
+          onClick={onReset}
+          disabled={disabled || !canUndo}
+        >
           Start over
         </button>
       </div>

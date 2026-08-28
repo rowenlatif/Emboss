@@ -11,10 +11,6 @@
   pointer-events: none;
 }
 
-.surface[data-stamp-mode] {
-  cursor: copy;
-}
-
 .legibilityLayer {
   mix-blend-mode: multiply;
   opacity: 0.28;

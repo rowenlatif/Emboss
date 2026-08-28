@@ -16,6 +16,7 @@ const LINE_WIDTH = 7
 const DOT_RADIUS = 3.4
 const DOT_SPACING = 9
 const MARK_FILL = '#a7abb2'
+const STAMP_SCALE = 1.5
 
 interface DrawingSurfaceProps {
   marks: Mark[]
@@ -56,7 +57,7 @@ function renderStampMark(mark: StampMark, key: string) {
   return (
     <g
       key={key}
-      transform={`translate(${mark.x} ${mark.y}) rotate(${mark.rotation}) translate(-12 -12)`}
+      transform={`translate(${mark.x} ${mark.y}) rotate(${mark.rotation}) scale(${STAMP_SCALE}) translate(-12 -12)`}
       fill={MARK_FILL}
     >
       <StampShape tool={mark.tool} />
@@ -98,7 +99,7 @@ export function DrawingSurface({
         onCommitStroke({ kind: 'stroke', id: createMarkId(), tool: activeTool, points: finished })
       }
     },
-    onPlaceStamp: (point) => {
+    onStampAt: (point) => {
       if (activeTool !== 'star' && activeTool !== 'heart' && activeTool !== 'flower') return
       const rotation = Math.round((Math.random() - 0.5) * 16)
       onPlaceStamp({ kind: 'stamp', id: createMarkId(), tool: activeTool, x: point.x, y: point.y, rotation })
@@ -110,14 +111,11 @@ export function DrawingSurface({
       ? { kind: 'stroke', id: 'draft', tool: activeTool, points: draft }
       : null
 
-  const isStampTool = activeTool === 'star' || activeTool === 'heart' || activeTool === 'flower'
-
   return (
     <svg
       ref={surfaceRef}
       className={styles.surface}
       data-disabled={disabled || undefined}
-      data-stamp-mode={(!disabled && isStampTool) || undefined}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       preserveAspectRatio="none"
       role="img"
@@ -128,7 +126,7 @@ export function DrawingSurface({
           <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="bump" />
           <feDiffuseLighting
             in="bump"
-            surfaceScale="2.4"
+            surfaceScale="-2.4"
             diffuseConstant="1.05"
             lightingColor="#ffffff"
             result="diffuse"
@@ -138,7 +136,7 @@ export function DrawingSurface({
           <feComposite in="diffuse" in2="SourceAlpha" operator="in" result="diffuseClip" />
           <feSpecularLighting
             in="bump"
-            surfaceScale="2.4"
+            surfaceScale="-2.4"
             specularConstant="0.9"
             specularExponent="16"
             lightingColor="#ffffff"

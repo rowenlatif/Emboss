@@ -7,6 +7,7 @@ const REST_EPSILON = 0.01
 interface UseCardTiltArgs {
   active: boolean
   cardRef: RefObject<HTMLDivElement | null>
+  hitRef: RefObject<HTMLDivElement | null>
   specularLightRef: RefObject<SVGFEDistantLightElement | null>
   diffuseLightRef: RefObject<SVGFEDistantLightElement | null>
 }
@@ -25,11 +26,16 @@ const NEUTRAL: TiltState = { rx: 0, ry: 0, px: 50, py: 50 }
  * pointer follow, so motion reads as weighted/tactile. Writes styles and the SVG light
  * angle directly via refs (no React state) to keep the per-frame cost to a single style
  * mutation instead of a re-render.
+ *
+ * Listens and measures against `hitRef` (a padded box around the card) rather than the card
+ * itself, so the tilt keeps responding while the pointer is just outside the card's visible
+ * edges — `cardRef` is only ever written to, never measured.
  */
-export function useCardTilt({ active, cardRef, specularLightRef, diffuseLightRef }: UseCardTiltArgs) {
+export function useCardTilt({ active, cardRef, hitRef, specularLightRef, diffuseLightRef }: UseCardTiltArgs) {
   useEffect(() => {
     const card = cardRef.current
-    if (!active || !card) return
+    const hit = hitRef.current
+    if (!active || !card || !hit) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -85,7 +91,7 @@ export function useCardTilt({ active, cardRef, specularLightRef, diffuseLightRef
     }
 
     const handleMove = (e: PointerEvent) => {
-      const rect = card.getBoundingClientRect()
+      const rect = hit.getBoundingClientRect()
       const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
       const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
       target.ry = (nx - 0.5) * 2 * MAX_TILT_DEG
@@ -103,18 +109,18 @@ export function useCardTilt({ active, cardRef, specularLightRef, diffuseLightRef
       wake()
     }
 
-    card.addEventListener('pointermove', handleMove)
-    card.addEventListener('pointerleave', handleLeave)
+    hit.addEventListener('pointermove', handleMove)
+    hit.addEventListener('pointerleave', handleLeave)
     raf = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(raf)
-      card.removeEventListener('pointermove', handleMove)
-      card.removeEventListener('pointerleave', handleLeave)
+      hit.removeEventListener('pointermove', handleMove)
+      hit.removeEventListener('pointerleave', handleLeave)
       card.style.removeProperty('--rotate-x')
       card.style.removeProperty('--rotate-y')
       card.style.removeProperty('--pointer-x')
       card.style.removeProperty('--pointer-y')
     }
-  }, [active, cardRef, specularLightRef, diffuseLightRef])
+  }, [active, cardRef, hitRef, specularLightRef, diffuseLightRef])
 }

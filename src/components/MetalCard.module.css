@@ -3,12 +3,26 @@
   justify-content: center;
   width: 100%;
   padding: var(--space-4) 0;
+  animation: reveal-in var(--duration-entrance) var(--ease-out-soft) both;
+  animation-delay: 80ms;
 }
 
-.card {
+.cardWrap {
+  /* box-sizing reset to content-box: the global border-box reset would otherwise make
+     `padding` eat into `width` instead of adding around it, shrinking the card. */
+  box-sizing: content-box;
   position: relative;
   width: var(--card-width);
   aspect-ratio: var(--card-aspect);
+  /* Extends the finished-state hover/tilt hit area beyond the card's own edges — the card
+     itself stays visually the same size, positioned inset within this padded box. */
+  padding: var(--tilt-hit-padding);
+  margin: calc(var(--tilt-hit-padding) * -1);
+}
+
+.card {
+  position: absolute;
+  inset: var(--tilt-hit-padding);
   border-radius: var(--card-radius);
   overflow: hidden;
   transform-style: preserve-3d;

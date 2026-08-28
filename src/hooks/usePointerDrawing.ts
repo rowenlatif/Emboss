@@ -3,6 +3,7 @@ import { VIEW_H, VIEW_W, distance } from '../lib/geometry'
 import type { Point, ToolId } from '../types'
 
 const MIN_POINT_SPACING = 1.5
+const STAMP_DRAG_SPACING = 30
 
 const STAMP_TOOLS: ToolId[] = ['star', 'heart', 'flower']
 
@@ -13,14 +14,17 @@ interface UsePointerDrawingArgs {
   onDrawStart: (point: Point) => void
   onDrawMove: (point: Point) => void
   onDrawEnd: () => void
-  onPlaceStamp: (point: Point) => void
+  onStampAt: (point: Point) => void
 }
 
 /**
- * Draw tools (line/dotted) use a right-click-and-drag gesture on mouse input, since the
- * left button is reserved for stamp placement. Touch has no right button, so any primary
- * touch drag draws instead. Coordinates are converted into the card's fixed viewBox space
- * so drawing stays correct regardless of how large the card is rendered on screen.
+ * A single primary-button (or touch) drag drives every tool: line/dotted accumulate a path
+ * while the pointer is down, and star/heart/flower place one stamp immediately, then more at
+ * a fixed spacing if the gesture continues as a drag, so stamps double as a trail brush.
+ * Earlier drafts required right-click-drag for line/dotted to keep the left button free for
+ * stamp placement, but that gesture is unreliable on trackpads (a two-finger "right click" is
+ * a discrete tap, not something you can hold while moving) — tool selection alone already
+ * disambiguates draw vs. stamp, so the extra button requirement wasn't needed.
  */
 export function usePointerDrawing({
   surfaceRef,
@@ -29,14 +33,14 @@ export function usePointerDrawing({
   onDrawStart,
   onDrawMove,
   onDrawEnd,
-  onPlaceStamp,
+  onStampAt,
 }: UsePointerDrawingArgs) {
   const isDrawingRef = useRef(false)
   const lastPointRef = useRef<Point | null>(null)
-  const callbacksRef = useRef({ onDrawStart, onDrawMove, onDrawEnd, onPlaceStamp })
+  const callbacksRef = useRef({ onDrawStart, onDrawMove, onDrawEnd, onStampAt })
 
   useEffect(() => {
-    callbacksRef.current = { onDrawStart, onDrawMove, onDrawEnd, onPlaceStamp }
+    callbacksRef.current = { onDrawStart, onDrawMove, onDrawEnd, onStampAt }
   })
 
   useEffect(() => {
@@ -59,15 +63,7 @@ export function usePointerDrawing({
     }
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (isStampTool) {
-        if (e.pointerType === 'mouse' && e.button !== 0) return
-        const point = toLocalPoint(e.clientX, e.clientY)
-        if (point) callbacksRef.current.onPlaceStamp(point)
-        return
-      }
-
-      const isDrawGesture = e.pointerType !== 'mouse' || e.button === 2
-      if (!isDrawGesture) return
+      if (e.pointerType === 'mouse' && e.button !== 0) return
 
       const point = toLocalPoint(e.clientX, e.clientY)
       if (!point) return
@@ -76,7 +72,12 @@ export function usePointerDrawing({
       isDrawingRef.current = true
       lastPointRef.current = point
       el.setPointerCapture(e.pointerId)
-      callbacksRef.current.onDrawStart(point)
+
+      if (isStampTool) {
+        callbacksRef.current.onStampAt(point)
+      } else {
+        callbacksRef.current.onDrawStart(point)
+      }
     }
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -84,6 +85,14 @@ export function usePointerDrawing({
       const point = toLocalPoint(e.clientX, e.clientY)
       if (!point) return
       const last = lastPointRef.current
+
+      if (isStampTool) {
+        if (last && distance(last, point) < STAMP_DRAG_SPACING) return
+        lastPointRef.current = point
+        callbacksRef.current.onStampAt(point)
+        return
+      }
+
       if (last && distance(last, point) < MIN_POINT_SPACING) return
       lastPointRef.current = point
       callbacksRef.current.onDrawMove(point)
@@ -96,7 +105,7 @@ export function usePointerDrawing({
       if (el.hasPointerCapture(e.pointerId)) {
         el.releasePointerCapture(e.pointerId)
       }
-      callbacksRef.current.onDrawEnd()
+      if (!isStampTool) callbacksRef.current.onDrawEnd()
     }
 
     el.addEventListener('contextmenu', handleContextMenu)

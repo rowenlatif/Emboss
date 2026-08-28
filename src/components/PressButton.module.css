@@ -1,4 +1,6 @@
 .button {
+  position: relative;
+  overflow: hidden;
   appearance: none;
   cursor: pointer;
   background: var(--color-ink);
@@ -12,15 +14,35 @@
   letter-spacing: 0.01em;
   transition:
     opacity var(--duration-quick) var(--ease-standard),
-    transform var(--duration-quick) var(--ease-standard);
+    transform 160ms var(--ease-press);
 }
 
-.button:hover:not(:disabled) {
-  transform: translateY(-1px);
+/* A single metallic highlight sweep on hover, echoing the card's own light-catching
+   material rather than a generic button lift — the button "catches light" like the card. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: -30% -60%;
+  background: linear-gradient(75deg, transparent 42%, rgba(255, 255, 255, 0.4) 50%, transparent 58%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.button:hover:not(:disabled)::after {
+  animation: button-sweep 700ms var(--ease-standard);
+}
+
+@keyframes button-sweep {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.97);
 }
 
 .button:disabled {

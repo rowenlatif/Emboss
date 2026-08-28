@@ -24,6 +24,7 @@
   color: var(--color-ink);
   text-transform: lowercase;
   letter-spacing: 0.01em;
+  animation: reveal-in var(--duration-entrance) var(--ease-out-soft) both;
 }
 
 .collapse {
@@ -53,4 +54,6 @@
   align-items: center;
   gap: var(--space-4);
   padding-top: var(--space-1);
+  animation: reveal-in var(--duration-entrance) var(--ease-out-soft) both;
+  animation-delay: 160ms;
 }

@@ -22,6 +22,7 @@
   --card-aspect: 1.586;
   --card-width: clamp(248px, 30vw + 140px, 420px);
   --card-radius: clamp(14px, 1.2vw + 8px, 20px);
+  --tilt-hit-padding: clamp(20px, 5vw, 44px);
 
   /* spacing */
   --space-1: 0.25rem;
@@ -46,6 +47,7 @@
   --duration-quick: 140ms;
   --duration-press: 1200ms;
   --duration-sweep: 650ms;
+  --duration-entrance: 640ms;
 
   /* shadows */
   --shadow-card: 0 2px 6px rgba(23, 21, 15, 0.08), 0 24px 48px -24px rgba(23, 21, 15, 0.45),
@@ -58,5 +60,6 @@
     --duration-quick: 1ms;
     --duration-press: 1ms;
     --duration-sweep: 1ms;
+    --duration-entrance: 1ms;
   }
 }
