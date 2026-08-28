@@ -1,0 +1,105 @@
+.stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-4) 0;
+}
+
+.card {
+  position: relative;
+  width: var(--card-width);
+  aspect-ratio: var(--card-aspect);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg));
+  box-shadow: var(--shadow-card);
+  will-change: transform;
+}
+
+.card[data-phase='pressing'] {
+  animation: press-in var(--duration-press) var(--ease-press) forwards;
+  pointer-events: none;
+}
+
+.metalBase {
+  position: absolute;
+  inset: 0;
+}
+
+.metalSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--pointer-x, 42%) var(--pointer-y, 18%),
+    rgba(255, 255, 255, 0.6),
+    transparent 55%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.sweep {
+  position: absolute;
+  inset: -20% -70%;
+  background: linear-gradient(78deg, transparent 42%, rgba(255, 255, 255, 0.8) 50%, transparent 58%);
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-phase='pressing'] .sweep {
+  animation: sweep var(--duration-sweep) var(--ease-standard) forwards;
+  animation-delay: calc(var(--duration-press) * 0.4);
+}
+
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes press-in {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) translateY(0%) scale(1);
+  }
+  14% {
+    transform: perspective(1200px) rotateY(0deg) translateY(3%) scale(0.965);
+    animation-timing-function: var(--ease-out-soft);
+  }
+  58% {
+    transform: perspective(1200px) rotateY(228deg) translateY(0%) scale(1);
+  }
+  82% {
+    transform: perspective(1200px) rotateY(344deg) translateY(-1.5%) scale(1.02);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(360deg) translateY(0%) scale(1);
+  }
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-130%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
